@@ -8,6 +8,14 @@ import {db} from './db.js';
 
 const distDir = resolve(fileURLToPath(new URL('../dist', import.meta.url)));
 const port = Number(process.env.PORT) || 5191;
+const MAX_BOOKING_DURATION_MINUTES = 180;
+
+const toMinutes = (time) => {
+  if (typeof time !== 'string') return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) return null;
+  return Number(match[1]) * 60 + Number(match[2]);
+};
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -114,8 +122,13 @@ createServer(async (request, response) => {
     } = JSON.parse(raw);
 
     const isValidDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date);
-    if (!roomId || !owner || !title || !isValidDate || !startTime || !endTime || endTime <= startTime) {
+    const startMinutes = toMinutes(startTime);
+    const endMinutes = toMinutes(endTime);
+    if (!roomId || !owner || !title || !isValidDate || startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
       return send(response, 400, {error: 'Thông tin chưa hợp lệ'});
+    }
+    if (endMinutes - startMinutes > MAX_BOOKING_DURATION_MINUTES) {
+      return send(response, 400, {error: 'Thời lượng mỗi buổi tối đa 180 phút (3 giờ)'});
     }
 
     const clashStmt = db.prepare(
