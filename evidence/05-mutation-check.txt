@@ -1,0 +1,25 @@
+=== KIỂM CHỨNG BẰNG "THỬ LÀM HỎNG" (MUTATION CHECK) ===
+Mục đích: Xác nhận bộ test mới trong tests/max-duration.test.js thực sự bắt được lỗi
+khi logic trong server/index.js bị sai hoặc bị vô hiệu hóa.
+
+--- Lần 1: Đổi dấu `>` thành `>=` (lỗi lệch biên off-by-one tại mốc 180 phút) ---
+Thay đổi tạm ở server/index.js:
+  endMinutes - startMinutes > MAX_BOOKING_DURATION_MINUTES
+  -> endMinutes - startMinutes >= MAX_BOOKING_DURATION_MINUTES
+
+Kết quả npm test:
+✖ đặt buổi đúng 180 phút (09:00–12:00) được chấp nhận và lưu vào CSDL (232.1093ms)
+ℹ tests 11 | pass 10 | fail 1
+Lỗi: AssertionError [ERR_ASSERTION]: 400 !== 201 (tại tests/max-duration.test.js:16)
+=> Test biên bắt được lỗi ngay lập tức!
+
+--- Lần 2: Đổi `MAX_BOOKING_DURATION_MINUTES = 180` thành `600` (tắt giới hạn 180 phút) ---
+Kết quả npm test:
+✖ đặt buổi quá 180 phút (09:00–12:01) bị từ chối 400 và không lưu vào CSDL (15.7442ms)
+✖ đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) bị từ chối 400 và không lưu buổi nào (18.1242ms)
+ℹ tests 11 | pass 9 | fail 2
+Lỗi: AssertionError [ERR_ASSERTION]: 201 !== 400 (tại tests/max-duration.test.js:31 và :47)
+=> Cả 2 test kiểm vi phạm (đặt đơn & đặt lặp) đều bắt được lỗi ngay lập tức!
+
+--- Hoàn tác (git checkout -- server/index.js) và chạy lại npm test ---
+ℹ tests 11 | pass 11 | fail 0 | cancelled 0 | skipped 0 | duration_ms 801.8702

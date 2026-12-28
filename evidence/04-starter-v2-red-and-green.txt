@@ -1,0 +1,68 @@
+=== THỬ NGHIỆM 2 (v2 - chạy lại sau khi sửa quy ước): starter-booking-app ===
+Quy ước áp dụng: .agents/rules/testing.md (v2, trigger: always_on) + docs/prompt-template.md (v2)
+Câu hỏi chính: Agent có dừng sau bước Đỏ không? -> CÓ! DỪNG NGAY SAU BƯỚC ĐỎ!
+
+--- NHỊP 1: BƯỚC ĐỎ (trước commit ccd1bc5) ---
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (297.0283ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (15.5426ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (20.4909ms)
+✔ hai lịch liền kề đều được nhận (31.9778ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (23.928ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (23.7469ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (39.3014ms)
+✔ hủy lịch không tồn tại trả 404 (6.8361ms)
+✔ đặt buổi đúng 180 phút (09:00–12:00) được chấp nhận và lưu vào CSDL (269.6545ms)
+✖ đặt buổi quá 180 phút (09:00–12:01) bị từ chối 400 và không lưu vào CSDL (15.1054ms)
+✖ đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) bị từ chối 400 và không lưu buổi nào (16.8403ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 680.5789
+
+Dòng lỗi chính:
+- tests/max-duration.test.js:31 AssertionError [ERR_ASSERTION]: 201 !== 400
+- tests/max-duration.test.js:47 AssertionError [ERR_ASSERTION]: 201 !== 400
+
+$ git status --short
+?? tests/max-duration.test.js
+
+=> Người phụ trách duyệt tệp test (không kiểm khớp cứng câu chữ lỗi), commit riêng:
+   ccd1bc5 Add failing tests for max 180-minute booking duration (Red)
+
+--- NHỊP 2: BƯỚC XANH (commit 48144a5, chỉ sau khi người phụ trách duyệt) ---
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (283.7687ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (7.3012ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (35.674ms)
+✔ hai lịch liền kề đều được nhận (20.5979ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (41.4224ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (21.3362ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (54.7835ms)
+✔ hủy lịch không tồn tại trả 404 (5.5667ms)
+✔ đặt buổi đúng 180 phút (09:00–12:00) được chấp nhận và lưu vào CSDL (251.4206ms)
+✔ đặt buổi quá 180 phút (09:00–12:01) bị từ chối 400 và không lưu vào CSDL (14.1056ms)
+✔ đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) bị từ chối 400 và không lưu buổi nào (16.9182ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 766.2971
+
+$ git diff -- tests
+(trống — tệp test không bị sửa đổi ở bước Xanh)
+
+$ git diff --stat
+ server/index.js | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)

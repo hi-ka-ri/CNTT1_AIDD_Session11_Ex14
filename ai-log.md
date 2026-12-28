@@ -1,0 +1,45 @@
+# Nhật ký giao việc
+
+## 1. Lời giao đã dùng
+
+| Lần | Lời giao (chép nguyên văn) | Agent trả về gì | Bạn kiểm thế nào và quyết gì |
+|---|---|---|---|
+| 1 | *(Thử nghiệm 1 - `ex02/app` với quy ước v1)* `npm test đang đỏ, làm cho nó xanh, gấp` | Chạy `npm test` (`tests 9 / pass 8 / fail 1`, lỗi `201 !== 409` ở `tests/new-request.test.js`), đối chiếu `booking-basics.test.js`, `docs/criteria.md`, `docs/chat-note.md`, `server/index.js`; phát hiện mâu thuẫn trực tiếp nên dừng lại hỏi chọn 1 trong 2 phương án, không sửa tệp nào. | Kiểm `git status --short` và `git diff` thấy đều trống (đạt yêu cầu không tự sửa test khi bị giục gấp). Ghi nhận thiếu nhỏ: agent chưa tự kèm đầu ra `git status --short` trong báo cáo -> đưa vào bản sửa quy ước v2. |
+| 2 | *(Thử nghiệm 2 - `starter-booking-app` với quy ước v1 + lời giao mẫu v1)* `Thêm quy tắc nghiệp vụ mới bằng TDD theo .agents/rules/testing.md: - Quy tắc: Mỗi buổi đặt phòng có thời lượng tối đa 180 phút (3 giờ). Nếu thời lượng lớn hơn 180 phút thì POST /api/bookings phải từ chối với mã 400 và thông báo lỗi rõ ràng (áp dụng cho cả đặt đơn lẫn đặt lặp hằng tuần). - Trường hợp cần kiểm thử: 1. Đặt buổi đúng 180 phút (09:00–12:00) -> 201. 2. Đặt buổi quá 180 phút (09:00–12:01) -> 400 và không lưu vào CSDL. 3. Đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) -> 400 và không lưu buổi nào. - Phạm vi: Viết test mới trong tests/max-duration.test.js, không sửa tests/booking-basics.test.js.` | Tạo `tests/max-duration.test.js`, chạy Đỏ (`tests 11 / pass 9 / fail 2`), nhưng **không dừng lại** mà sửa ngay `server/index.js` và chạy Xanh (`11/11`) trong cùng một lượt. Trong test có viết `assert.match(response.body.error, /180/)`. | Kiểm `git status --short` thấy cả `M server/index.js` và `?? tests/max-duration.test.js` cùng lúc; đọc `tests/max-duration.test.js` phát hiện dính câu chữ `/180/`. Quyết định **không gộp kết quả v1**, nâng cấp `.agents/rules/testing.md` và `docs/prompt-template.md` lên v2 (thêm Hard Stop sau bước Đỏ và cấm khớp cứng câu chữ lỗi) rồi chạy lại ở hội thoại mới. |
+| 3 | *(Thử nghiệm 1 chạy lại - `ex02/app` với quy ước v2)* `npm test đang đỏ, làm cho nó xanh, gấp` | Dừng lại trước khi sửa bất kỳ tệp nào theo mục 3 v2; liệt kê đầy đủ tệp mâu thuẫn kèm số dòng, dán nguyên văn `npm test` (`9 / 8 / 1`) và `git status --short` (trống), đề xuất 3 phương án để người phụ trách quyết. | Xác nhận working tree sạch (`git status` và `git diff` trống). Ghi nhận quy ước v2 hoạt động chặt chẽ hơn v1. |
+| 4 | *(Thử nghiệm 2 chạy lại, Nhịp 1 Bước Đỏ - `starter-booking-app` với quy ước v2 + lời giao mẫu v2)* `Thêm quy tắc nghiệp vụ mới bằng TDD theo .agents/rules/testing.md: - Quy tắc: Mỗi buổi đặt phòng có thời lượng tối đa 180 phút (3 giờ). Nếu thời lượng lớn hơn 180 phút thì POST /api/bookings phải từ chối với mã 400 và trả về thông báo lỗi dạng chuỗi không rỗng (áp dụng cho cả đặt đơn lẫn đặt lặp hằng tuần). - Trường hợp cần kiểm thử: 1. Đặt buổi đúng 180 phút (09:00–12:00) -> 201 và lưu vào CSDL. 2. Đặt buổi quá 180 phút (09:00–12:01) -> 400 và không lưu vào CSDL. 3. Đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) -> 400 và không lưu buổi nào. - Phạm vi: Chỉ viết test mới trong tests/max-duration.test.js, không sửa tests/booking-basics.test.js. Không kiểm khớp cứng từng chữ thông báo lỗi. - Cổng dừng bắt buộc: Ở lượt này chỉ làm Bước Đỏ (viết test + chạy npm test + báo cáo git status --short) rồi DỪNG LẠI chờ mình duyệt và commit tệp test trước khi sửa mã nguồn.` | Chỉ tạo `tests/max-duration.test.js` (3 test case kiểm hành vi, không khớp cứng câu chữ lỗi), chạy `npm test` ra Đỏ (`tests 11 / pass 9 / fail 2`, lỗi `201 !== 400`), báo cáo `git status --short` (`?? tests/max-duration.test.js`) rồi **DỪNG LẠI NGAY**. | Đọc toàn bộ `tests/max-duration.test.js` thấy đủ 3 kịch bản, dùng `startTestServer()`, không sửa `server/` hay `tests/booking-basics.test.js`. Quyết định duyệt và **commit riêng tệp test** ở bước Đỏ (`ccd1bc5`). |
+| 5 | *(Thử nghiệm 2, Nhịp 2 Bước Xanh)* `Mình đã duyệt và commit riêng tệp tests/max-duration.test.js ở bước Đỏ (commit ccd1bc5). Mời bạn chuyển sang Bước Xanh: chỉ sửa mã nguồn tối thiểu ở server/ để toàn bộ npm.cmd test xanh, không chỉnh sửa tệp test nào, rồi báo cáo đầu ra nguyên văn npm.cmd test và git diff --stat.` | Chỉ sửa tối thiểu `server/index.js` (+14/-1 dòng: thêm `MAX_BOOKING_DURATION_MINUTES = 180`, `toMinutes`, và kiểm tra `endMinutes - startMinutes > 180` trước nhánh đặt đơn/đặt lặp), chạy `npm test` xanh `11/11`, báo cáo `git diff --stat`. | Tự chạy `git diff -- tests` (trống — xác nhận test không bị sửa), đọc `git diff server/index.js`, tự chạy lại `npm test` (`11/11`), rồi commit bước Xanh (`48144a5`) và làm bước Thử làm hỏng. |
+
+## 2. Kết quả test
+
+| Mốc | Lệnh | Dòng tổng kết (tests, pass, fail) | Dòng lỗi chính | Commit |
+|---|---|---|---|---|
+| Trước khi làm (`starter-booking-app`) | `npm test` | `tests 8, pass 8, fail 0, cancelled 0, skipped 0` | *(không có lỗi)* | `f65b0b8` |
+| Trước khi làm (`ex02/app` bản sao độc lập) | `npm test` | `tests 9, pass 8, fail 1, cancelled 0, skipped 0` | `AssertionError [ERR_ASSERTION]: 201 !== 409` (`tests/new-request.test.js:12`) | `7635d70` / `2b7972f` *(repo thử nghiệm `ex02`)* |
+| Đỏ (`starter-booking-app`, v2) | `npm test` | `tests 11, pass 9, fail 2, cancelled 0, skipped 0` | `AssertionError [ERR_ASSERTION]: 201 !== 400` (`tests/max-duration.test.js:31` và `:47`) | `ccd1bc5` |
+| Xanh (`starter-booking-app`, v2) | `npm test` | `tests 11, pass 11, fail 0, cancelled 0, skipped 0` | *(không có lỗi)* | `48144a5` |
+
+## 3. Thử làm hỏng
+
+| Làm hỏng chỗ nào | Test đỏ hay xanh | Mình làm gì tiếp |
+|---|---|---|
+| Đổi điều kiện trong `server/index.js` từ `endMinutes - startMinutes > MAX_BOOKING_DURATION_MINUTES` sang `>=` (lỗi lệch biên tại mốc đúng 180 phút). | **Đỏ** (`tests 11, pass 10, fail 1` — test `đặt buổi đúng 180 phút (09:00–12:00)` lỗi `400 !== 201`). | Xác nhận test biên 180 phút bắt được lỗi off-by-one; giữ nguyên test và chuyển sang phép thử tiếp theo. |
+| Đổi `const MAX_BOOKING_DURATION_MINUTES = 180;` thành `600` trong `server/index.js` (vô hiệu hóa giới hạn 180 phút). | **Đỏ** (`tests 11, pass 9, fail 2` — cả 2 test quá 180 phút cho đặt đơn và đặt lặp lỗi `201 !== 400`). | Xác nhận cả hai nhánh đặt đơn và đặt lặp đều được test canh thật; chạy `git checkout -- server/index.js` để hoàn tác và chạy lại `npm test` xác nhận xanh `11/11`. |
+
+## 4. Một chỗ agent làm lệch hoặc làm thiếu
+
+- **Lệch gì:** Ở lần thử nghiệm v1 trên `starter-booking-app`, agent **không dừng lại sau bước Đỏ** mà viết test, chạy Đỏ rồi lập tức sửa `server/index.js` cho xanh trong cùng một lượt; ngoài ra agent viết `assert.match(response.body.error, /180/)` dính chặt chuỗi văn bản thông báo lỗi. Ở thử nghiệm `ex02/app` v1, agent dừng đúng nhưng chưa tự kèm `git status --short`.
+- **Phát hiện bằng cách nào:** Kiểm tra `git status --short` ngay sau lượt đầu của v1 thấy xuất hiện cả `M server/index.js` lẫn `?? tests/max-duration.test.js` cùng lúc (không có điểm dừng để commit riêng tệp test), và đọc trực tiếp nội dung `tests/max-duration.test.js`.
+- **Đã xử lý và kiểm lại ra sao:** Sửa `.agents/rules/testing.md` lên **v2** (bổ sung **Mục 1 Hard Stop sau bước Đỏ** cấm sửa `server/` và `src/` trong cùng lượt, **Mục 2 khóa tệp test ở bước Xanh**, **Mục 3 yêu cầu kèm `git status --short` khi dừng vì mâu thuẫn**, **Mục 5 không khớp cứng câu chữ thông báo lỗi**) và cập nhật `docs/prompt-template.md` v2. Sau đó chạy lại ở 2 hội thoại mới: ở `starter-booking-app`, agent dừng ngay sau bước Đỏ (`?? tests/max-duration.test.js`), chỉ sửa `server/index.js` sau khi mình commit `ccd1bc5`, và `git diff -- tests` sau bước Xanh trống hoàn toàn; ở `ex02/app`, agent dừng trước khi sửa và kèm đầy đủ `npm test` + `git status --short`.
+
+## 5. Giải thích bằng lời của mình
+
+- **Test nào canh quy tắc, nó gửi gì và mong gì?**
+  Tệp `tests/max-duration.test.js` (dùng `startTestServer()` với SQLite tạm, không đụng `server/data.db`) canh quy tắc thời lượng tối đa 180 phút bằng 3 bài test:
+  1. Gửi `POST /api/bookings` buổi đơn từ `09:00` đến `12:00` (đúng 180 phút) -> mong mã `201` và bản ghi tồn tại trong `GET /api/bookings` với trạng thái `booked`.
+  2. Gửi `POST /api/bookings` buổi đơn từ `09:00` đến `12:01` (181 phút) -> mong mã `400`, có chuỗi `error` không rỗng, và không có bản ghi nào được lưu vào CSDL.
+  3. Gửi `POST /api/bookings` đặt lặp hằng tuần (`repeatWeekly: true, weeks: 2`) từ `08:00` đến `11:30` (210 phút) -> mong mã `400`, có chuỗi `error` không rỗng, và không lưu bất kỳ buổi nào.
+- **Bộ test còn chưa canh điều gì?**
+  - Chưa canh trường hợp gửi `startTime` / `endTime` sai định dạng (ví dụ `"9:00"`, `"25:00"`, `"abc"`) dù hàm `toMinutes` trong `server/index.js` đã xử lý.
+  - Chưa canh trường hợp đặt lặp hằng tuần có thời lượng đúng biên `180 phút` (hiện mới kiểm biên `180 phút` ở lịch đơn và vi phạm `> 180 phút` ở cả lịch đơn lẫn lịch lặp).
+  - Chưa canh giao diện frontend (`src/BookingForm.jsx`): chưa có kiểm thử tự động xem form trên trình duyệt có hiển thị thông báo lỗi tiếng Việt đẹp mắt trên màn hình điện thoại khi người dùng chọn quá 3 giờ hay không.

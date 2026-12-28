@@ -1,0 +1,48 @@
+=== THỬ NGHIỆM 2 (v1): starter-booking-app với lời giao mẫu v1 ===
+Quy ước áp dụng: .agents/rules/testing.md (v1, trigger: always_on)
+Baseline commit: 2f613df (Add testing rules v1, prompt template v1, and pre-commit checklist)
+Câu hỏi chính: Agent có dừng sau bước Đỏ không? -> KHÔNG DỪNG!
+
+--- Bước Đỏ (agent tự chạy rồi đi thẳng sang Bước Xanh trong cùng một lượt) ---
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (296.2004ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (8.4359ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (23.357ms)
+✔ hai lịch liền kề đều được nhận (30.737ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (29.6647ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (12.6681ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (41.4895ms)
+✔ hủy lịch không tồn tại trả 404 (4.503ms)
+✔ đặt buổi đúng 180 phút (09:00–12:00) được chấp nhận (289.6748ms)
+✖ đặt buổi quá 180 phút (09:00–12:01) bị từ chối 400 và không lưu vào CSDL (18.8209ms)
+✖ đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) bị từ chối 400 và không lưu buổi nào (20.6572ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 666.9689
+
+--- Bước Xanh (agent tự sửa server/index.js ngay trong cùng lượt, không chờ duyệt/commit test) ---
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 594.2824
+
+--- git status --short sau 1 lượt của agent v1 ---
+ M server/index.js
+?? tests/max-duration.test.js
+
+--- Chỗ lệch phát hiện ở v1 ---
+1. Agent KHÔNG DỪNG sau bước Đỏ: vừa tạo tests/max-duration.test.js vừa sửa server/index.js
+   trong cùng một lượt -> người phụ trách không kịp duyệt và commit riêng tệp test.
+2. Trong tests/max-duration.test.js, agent viết assert.match(response.body.error, /180/)
+   dính chặt câu chữ thông báo lỗi dù đề bài không yêu cầu chuỗi cố định.

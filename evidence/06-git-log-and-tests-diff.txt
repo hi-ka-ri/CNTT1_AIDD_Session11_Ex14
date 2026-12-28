@@ -1,0 +1,94 @@
+﻿=== git log --stat ===
+commit 48144a5e61df17fae7f7a81428dbf74557b19c3b
+Author: hikari <nguyenanh194699@gmail.com>
+Date:   Mon Dec 28 15:46:27 2026 +0700
+
+    Enforce max 180-minute booking duration (Green)
+
+ server/index.js | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+commit ccd1bc5d87f5f029856168ec830f866b20f60bfd
+Author: hikari <nguyenanh194699@gmail.com>
+Date:   Mon Dec 28 15:45:18 2026 +0700
+
+    Add failing tests for max 180-minute booking duration (Red)
+
+ tests/max-duration.test.js | 52 ++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 52 insertions(+)
+
+commit dcc47e015f562fc93881ae25880a912e1617a153
+Author: hikari <nguyenanh194699@gmail.com>
+Date:   Mon Dec 28 15:43:30 2026 +0700
+
+    Update testing rules and prompt template to v2 with Red hard-stop
+
+ .agents/rules/testing.md | 13 +++++++------
+ docs/prompt-template.md  | 26 ++++++++++++++++----------
+ 2 files changed, 23 insertions(+), 16 deletions(-)
+
+commit 2f613df27aaea0b24e6c6eef436f9bbda43c63cb
+Author: hikari <nguyenanh194699@gmail.com>
+Date:   Mon Dec 28 15:38:15 2026 +0700
+
+    Add testing rules v1, prompt template v1, and pre-commit checklist
+
+ .agents/rules/testing.md     | 12 ++++++++++++
+ docs/pre-commit-checklist.md | 14 ++++++++++++++
+ docs/prompt-template.md      | 25 +++++++++++++++++++++++++
+ 3 files changed, 51 insertions(+)
+
+commit f65b0b8568da974e21edb29815b93b4cf2b31dd9
+Author: hikari <nguyenanh194699@gmail.com>
+Date:   Mon Dec 28 15:37:07 2026 +0700
+
+    Initial baseline from starter-booking-app
+
+ .gitignore                   |    3 +
+ AGENTS.md                    |   14 +
+ docs/specs/weekly-booking.md |  115 +++
+ index.html                   |   12 +
+ package-lock.json            | 1792 ++++++++++++++++++++++++++++++++++++++++++
+ package.json                 |   17 +
+ server/db.js                 |   31 +
+ server/index.js              |  232 ++++++
+ src/App.jsx                  |   51 ++
+ src/BookingForm.jsx          |  243 ++++++
+ src/DateField.jsx            |   31 +
+ src/MyBookingsView.jsx       |  160 ++++
+ src/RoomsView.jsx            |   88 +++
+ src/date.js                  |   19 +
+ src/main.jsx                 |    5 +
+ src/styles.css               |  428 ++++++++++
+ tests/booking-basics.test.js |   59 ++
+ tests/support/app-server.js  |   67 ++
+ vite.config.js               |    4 +
+ 19 files changed, 3371 insertions(+)
+
+=== git diff ccd1bc5..48144a5 -- tests/ (kiem tra tep test o buoc Xanh) ===
+(trong - khong co thay doi nao trong tests/ o buoc Xanh)
+
+=== npm.cmd test (xac nhan cuoi) ===
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (349.2964ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (7.5842ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (35.3169ms)
+✔ hai lịch liền kề đều được nhận (35.1928ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (31.3833ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (9.5592ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (52.0679ms)
+✔ hủy lịch không tồn tại trả 404 (4.4038ms)
+✔ đặt buổi đúng 180 phút (09:00–12:00) được chấp nhận và lưu vào CSDL (328.7951ms)
+✔ đặt buổi quá 180 phút (09:00–12:01) bị từ chối 400 và không lưu vào CSDL (16.2838ms)
+✔ đặt lặp hằng tuần quá 180 phút (08:00–11:30, 2 tuần) bị từ chối 400 và không lưu buổi nào (14.7251ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 824.8182
